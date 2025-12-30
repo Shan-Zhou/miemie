@@ -1,27 +1,18 @@
 const std = @import("std");
-const miemie = @import("miemie");
+const app = @import("app");
+const win = std.os.windows;
 
-pub fn main() !void {
-    // Prints to stderr, ignoring potential errors.
-    std.debug.print("All your {s} are belong to us.\n", .{"codebase"});
-    try miemie.bufferedPrint();
-}
+pub export fn wWinMain(
+    hinstance: win.HINSTANCE,
+    _: ?win.HINSTANCE, // [hPrevInstance: HINSTANCE] A handle to the previous instance of the application. This parameter is always NULL.
+    cmdline: [*:0]u16,
+    cmdshow: win.INT,
+) callconv(.winapi) win.INT {
+    _ = hinstance;
+    _ = cmdline;
+    _ = cmdshow;
 
-test "simple test" {
-    const gpa = std.testing.allocator;
-    var list: std.ArrayList(i32) = .empty;
-    defer list.deinit(gpa); // Try commenting this out and see if zig detects the memory leak!
-    try list.append(gpa, 42);
-    try std.testing.expectEqual(@as(i32, 42), list.pop());
-}
+    const ret = app.startApp();
 
-test "fuzz example" {
-    const Context = struct {
-        fn testOne(context: @This(), input: []const u8) anyerror!void {
-            _ = context;
-            // Try passing `--fuzz` to `zig build test` and see if it manages to fail this test case!
-            try std.testing.expect(!std.mem.eql(u8, "canyoufindme", input));
-        }
-    };
-    try std.testing.fuzz(Context{}, Context.testOne, .{});
+    return ret;
 }
